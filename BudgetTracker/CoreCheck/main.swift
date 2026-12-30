@@ -514,7 +514,7 @@ learningChecks()
 shareChecks()
 summaryChecks()
 do {
-    try MainActor.assumeIsolated { storeChecks() }
+    try MainActor.assumeIsolated { try storeChecks() }
 } catch {
     check("store checks threw: \(error)", false)
 }
