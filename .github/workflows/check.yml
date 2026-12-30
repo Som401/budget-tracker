@@ -1,0 +1,25 @@
+name: Check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: NotifTest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - name: Check how notification texts are read
+        run: |
+          swiftc -swift-version 5 NotifTest/NotificationParser.swift ParserCheck/main.swift -o /tmp/parser-check
+          /tmp/parser-check
+      - name: Build the app without signing
+        run: |
+          xcodebuild -project NotifTest.xcodeproj -scheme NotifTest -destination 'generic/platform=iOS' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
+      - name: Check that the Shortcuts action is in the app
+        run: grep -rq SaveNotificationIntent /tmp/build/Build/Products/Debug-iphoneos/NotifTest.app/Metadata.appintents
