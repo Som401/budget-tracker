@@ -76,6 +76,6 @@ struct RootView: View {
         }
         .accessibilityLabel("Add a payment")
         .padding(.trailing, 20)
-        .padding(.bottom, 23)  // level with the floating tab bar
+        .padding(.bottom, -12)  // level with the floating tab bar
     }
 }
