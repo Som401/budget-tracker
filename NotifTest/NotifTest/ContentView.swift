@@ -64,7 +64,7 @@ struct CaptureRow: View {
         switch item.direction {
         case .moneyIn: "Money in"
         case .moneyOut: "Money out"
-        case .notCounted: "No money moved"
+        case .notCounted: "Not counted"
         case .unknown: "Not understood yet"
         }
     }

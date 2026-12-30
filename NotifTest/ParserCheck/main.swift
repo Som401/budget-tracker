@@ -31,6 +31,26 @@ t("Revolut\nVotre code est 123-456", nil, nil, .unknown, hides: "123-456")
 t("Revolut\nCode 987654 pour payer 20,00 € à Shop", "20", "EUR", .unknown, hides: "987654")
 t("Revolut\nCode : 987654. Paiement 20,00 €", "20", "EUR", .unknown, hides: "987654")
 t("", nil, nil, .unknown)
+// Not transactions, even with an amount. The wording is guessed, not copied from Revolut.
+t("Solde faible\nVotre solde est inférieur à 30 €", "30", "EUR", .notCounted)
+t("Budget\nIl vous reste moins de 30 € sur votre budget", "30", "EUR", .notCounted)
+t("Votre budget est passé en dessous de 30 €", "30", "EUR", .notCounted)
+t("Low balance\nYour balance is below €30", "30", "EUR", .notCounted)
+t("Gagnez 200 €\nInvitez un ami et recevez 200 €", "200", "EUR", .notCounted)
+t("Invitez vos amis\nVous gagnerez 60 € par ami quand il aura payé 10 €", "60", "EUR", .notCounted)
+t("Offre\nVous avez reçu une offre : gagnez jusqu’à 100 €", "100", "EUR", .notCounted)
+t("Invite friends\nEarn €60 when your friend has spent €10", "60", "EUR", .notCounted)
+t("+200 € pour vous\nParrainez un ami", "200", "EUR", .notCounted)
+t("Récapitulatif\nVous avez dépensé 300 € ce mois-ci", "300", "EUR", .notCounted)
+t("Summary\nYou've spent €300 this month", "300", "EUR", .notCounted)
+t("Info\nNouveaux tarifs dès 3,99 €", "3.99", "EUR", .unknown)
+t("Revolut\nDécouvrez nos nouveautés", nil, nil, .unknown)
+// Real money that resembles the messages above.
+t("Budget\nVous avez payé 50,00 € à Budget", "50", "EUR", .moneyOut)
+t("Revolut\nVous avez reçu 60 € de récompense pour votre invitation", "60", "EUR", .moneyIn)
+t("Google\n⚒️ Paid €2.35 at Google", "2.35", "EUR", .moneyOut)
+t("Karim\n1,00 € reçu de Karim", "1", "EUR", .moneyIn)
+
 func r(_ title: String?, _ message: String?, _ whole: String?, _ expected: String) {
     let got = ReceivedText(title: title, message: message, whole: whole).combined
     if got != expected { bad += 1; print("FAIL received", got.debugDescription, "expected", expected.debugDescription) }

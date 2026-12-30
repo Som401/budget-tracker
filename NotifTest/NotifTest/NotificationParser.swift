@@ -34,7 +34,7 @@ enum NotificationParser {
             return ParsedNotification(title: title, amount: nil, currency: nil,
                                       direction: .unknown, safeText: maskCodes(withoutBalance))
         }
-        var direction = readDirection(lines.joined(separator: " "))
+        var direction = readDirection(lines.joined(separator: "\n"))
         if direction == .unknown, let sign = money.sign {
             direction = sign == "+" ? .moneyIn : .moneyOut
         }
@@ -45,17 +45,36 @@ enum NotificationParser {
 
     // MARK: - Direction
 
+    /// Counts money only when the words around the amount clearly say it moved.
+    /// Alerts, offers and summaries are not counted. Anything else stays `.unknown`, so a real
+    /// payment with new wording is visible instead of being lost.
     private static func readDirection(_ text: String) -> MoneyDirection {
-        let t = fold(text)
-        // Nothing moved: declined payments and money requests.
-        if matches(#"refuse|declined|echoue|failed|rejete|vous demande|avez demande|requested|requests|is requesting"#, t) {
+        let t = fold(text).replacingOccurrences(of: "’", with: "'")
+        let amount = "[+-]? ?(?:\(currency) ?\(number)|\(number) ?\(currency))"
+        let of = "(?: (?:(?:la somme|un virement|un paiement|un remboursement) )?de| d'un montant de| a (?:payment|transfer|refund) of| of)? ?"
+        let start = "(?:^|\\n)[^a-z0-9\\n]*"
+        let you = "(?:you(?:'ve| have)? |\(start))"
+
+        // Declined payments and money requests.
+        if matches(#"\brefusee?\b|declined|echoue|\bfailed\b|rejetee?\b|vous demande|avez demande|\brequest(?:s|ed|ing)\b"#, t) {
             return .notCounted
         }
-        if matches(#"avez recu|a recu|recu de|vous a (envoye|paye|vire|transfere|rembourse)|rembourse|refund|received|sent you|paid you|credite|avez ajoute|added"#, t) {
+        // Spending summaries use the same verbs as payments: "Vous avez dépensé 300 € ce mois-ci".
+        if matches(#"\b(?:ce mois|cette semaine|cette annee|le mois dernier|la semaine derniere|(?:de|sur) votre budget|(?:this|last) (?:month|week|year)|of your budget)\b"#, t) {
+            return .notCounted
+        }
+        if matches("(?:avez recu|vous a (?:envoye|paye|vire|transfere|rembourse)|(?:avez ete|a ete) (?:rembourse|credite)e?|avez ajoute)\(of)\(amount)", t)
+            || matches("(?:sent you|paid you|\(you)received|\(you)added|refunded(?: you)?|\(start)refund)\(of)\(amount)", t)
+            || matches("\(amount) (?:recus? de|received from|(?:a|ont) ete (?:ajoute|credite|rembourse)e?s?\\b)", t) {
             return .moneyIn
         }
-        if matches(#"avez (paye|envoye|depense|retire|vire|transfere)|you (paid|spent|sent|withdrew)|\b(paid|spent|sent|withdrew)\b|debite"#, t) {
+        if matches("(?:avez (?:paye|envoye|depense|retire|vire|transfere)|a ete debitee?)\(of)\(amount)", t)
+            || matches("\(you)(?:paid|spent|sent|withdrew)\(of)\(amount)", t) {
             return .moneyOut
+        }
+        // Low balance alerts, invitations, rewards still to earn, offers.
+        if matches(#"\binvite|parrain|\bgagne(?:z|r|rez)\b|\brecev(?:ez|oir|rez)\b|\bearn\b|\brefer\b|jusqu'a|\bup to\b|\boffres?\b|\boffer\b|\bbudget\b|en dessous|inferieur|\bmoins de\b|\bbelow\b|\blow balance\b|solde (?:est )?(?:faible|bas)|\bunder\b"#, t) {
+            return .notCounted
         }
         return .unknown
     }
