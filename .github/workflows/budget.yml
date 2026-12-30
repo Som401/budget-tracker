@@ -32,6 +32,8 @@ jobs:
           xcodebuild -quiet -project BudgetTracker.xcodeproj -scheme BudgetTracker -destination 'generic/platform=iOS' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
           grep -rq AddNotificationIntent /tmp/build/Build/Products/Debug-iphoneos/BudgetTracker.app/Metadata.appintents
   screenshots:
+    permissions:
+      contents: write
     runs-on: macos-latest
     timeout-minutes: 30
     defaults:
@@ -42,9 +44,10 @@ jobs:
       - name: Take screenshots with invented data
         run: |
           set -o pipefail
-          xcodebuild -quiet -project BudgetTracker.xcodeproj -scheme BudgetTracker -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone 17')][-1])")
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl boot "$id"
+          xcodebuild -quiet -project BudgetTracker.xcodeproj -scheme BudgetTracker -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" /tmp/build/Build/Products/Debug-iphonesimulator/BudgetTracker.app
           mkdir -p /tmp/shots
           shot() { xcrun simctl launch --terminate-running-process "$id" com.som401.budgettracker -demo -screen "$2" $3; sleep 4; xcrun simctl io "$id" screenshot "/tmp/shots/$1.png"; }
@@ -52,9 +55,9 @@ jobs:
           shot month-fr month "-AppleLocale fr_FR"
           xcrun simctl ui "$id" appearance dark
           shot month-dark month
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: screenshots
-          path: /tmp/shots
-          if-no-files-found: ignore
+      - name: Publish them on the screenshots branch
+        run: |
+          cd /tmp/shots && rm warmup.png && sips -Z 1100 *.png > /dev/null
+          git init -q -b screenshots && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots of ${GITHUB_SHA::7}, invented data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots

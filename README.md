@@ -1,27 +1,41 @@
 # Budget tracker
 
-A personal iPhone budget tracker. For now this holds only **Notif Test**, a small app that checks
-whether bank notifications can be captured through Apple's Shortcuts app.
+A personal iPhone budget tracker. Everything stays on the phone: no server, no account.
 
-An iPhone app can't read another app's notifications. Instead, a Shortcuts automation (iOS 27 or later)
-passes the text to the "Save Bank Notification" action of this app. Everything stays on the phone.
+- `BudgetTracker/` is the app, called **Budget** on the phone.
+- `NotifTest/` is the small app that proved Revolut notifications can be captured. Budget uses its reading rules.
+
+## What Budget does today
+
+- **Month:** spending by category with amounts and percentages, income, money saved, and a comparison with the month before.
+- **Activity:** every payment, with search and filters.
+- **Manual entry:** in euros or dinars. Only your share counts when a payment is shared.
+- **Revolut capture:** a Shortcuts automation (iOS 27 or later) passes each notification to the app.
+- **Review:** questions the app can't settle by itself, such as an unknown shop or a possible duplicate.
+- **Backup:** a file in a folder you choose, and a restore button.
+
+Statement import (Revolut and SG) is not built yet.
 
 ## Install
 
-1. Open `NotifTest/NotifTest.xcodeproj` in Xcode.
-2. Select the NotifTest target, then **Signing & Capabilities**, and choose your personal team.
+1. Open `BudgetTracker/BudgetTracker.xcodeproj` in Xcode.
+2. Select the BudgetTracker target, then **Signing & Capabilities**, and choose your personal team.
 3. Plug in the iPhone, select it at the top, and press Run.
 
-With a free Apple account the app stops opening after 7 days. Run it again from Xcode without deleting it.
+With a free Apple account the app stops opening after 7 days. Run it again from Xcode. Never delete the app
+first and never change its bundle identifier, because both start it empty. Choose a backup folder in Settings.
 
-## Set up the shortcut
+## Connect Revolut
 
-1. In Shortcuts, create a shortcut and choose **Automation**, then **Notification**.
-2. Choose Revolut as the app and leave the filters empty.
-3. Add the action **Save Bank Notification**. It has two fields, "choose title" and "choose message".
-   In each one, insert the **Notification** variable, then tap it and pick **Title** or **Body**.
-4. Turn the automation on. If it is offered, allow it to run when the phone is locked.
+In Shortcuts, open the Revolut notification automation and add the action **Add Revolut Notification**.
+In its "whole notification" field, insert the **Notification** variable. The Notif Test action can stay in the
+same automation. Allow it to run when the phone is locked, if that is offered.
 
 Pressing play in Shortcuts passes no notification, so test with a real one.
 
 Balances and security codes are masked before anything is saved.
+
+## Checks
+
+GitHub Actions checks the logic, builds the app and takes screenshots with invented data. Never commit real
+statements, names or balances: this repository is public.
