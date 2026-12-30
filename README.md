@@ -18,7 +18,10 @@ With a free Apple account the app stops opening after 7 days. Run it again from 
 
 1. In Shortcuts, create a shortcut and choose **Automation**, then **Notification**.
 2. Choose Revolut as the app and leave the filters empty.
-3. Add the action **Save Bank Notification** and put the **Notification** variable in its field.
+3. Add the action **Save Bank Notification**. It has two fields, "choose title" and "choose message".
+   In each one, insert the **Notification** variable, then tap it and pick **Title** or **Body**.
 4. Turn the automation on. If it is offered, allow it to run when the phone is locked.
+
+Pressing play in Shortcuts passes no notification, so test with a real one.
 
 Balances and security codes are masked before anything is saved.

@@ -16,7 +16,7 @@ jobs:
       - run: xcodebuild -version
       - name: Check how notification texts are read
         run: |
-          swiftc -swift-version 5 NotifTest/NotificationParser.swift ParserCheck/main.swift -o /tmp/parser-check
+          swiftc -swift-version 5 NotifTest/NotificationParser.swift NotifTest/ReceivedText.swift ParserCheck/main.swift -o /tmp/parser-check
           /tmp/parser-check
       - name: Build the app without signing
         run: |

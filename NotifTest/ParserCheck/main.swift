@@ -31,4 +31,15 @@ t("Revolut\nVotre code est 123-456", nil, nil, .unknown, hides: "123-456")
 t("Revolut\nCode 987654 pour payer 20,00 € à Shop", "20", "EUR", .unknown, hides: "987654")
 t("Revolut\nCode : 987654. Paiement 20,00 €", "20", "EUR", .unknown, hides: "987654")
 t("", nil, nil, .unknown)
+func r(_ title: String?, _ message: String?, _ whole: String?, _ expected: String) {
+    let got = ReceivedText(title: title, message: message, whole: whole).combined
+    if got != expected { bad += 1; print("FAIL received", got.debugDescription, "expected", expected.debugDescription) }
+}
+r("Karim", "+1 €", nil, "Karim\n+1 €")
+r(nil, "+1 €", nil, "+1 €")
+r(nil, nil, "Karim\n+1 €", "Karim\n+1 €")
+r("Karim", " ", "ignored", "Karim")
+r("", " ", "Karim\n+1 €", "Karim\n+1 €")
+r(nil, nil, nil, "")
+t("Vous avez payé 2,35 € à Google\nSolde EUR : 77,77 €", "2.35", "EUR", .moneyOut, hides: "77,77")
 print(bad == 0 ? "ALL PASS" : "\(bad) FAILED"); exit(bad == 0 ? 0 : 1)

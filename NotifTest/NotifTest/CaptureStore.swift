@@ -34,9 +34,9 @@ final class CaptureStore: ObservableObject {
         }
     }
 
-    func add(_ raw: String, isSample: Bool = false) throws {
-        let parsed = NotificationParser.parse(raw)
-        let text = parsed.safeText.isEmpty ? "(The shortcut ran, but passed no text.)" : parsed.safeText
+    func add(_ received: ReceivedText, isSample: Bool = false) throws {
+        let parsed = NotificationParser.parse(received.combined)
+        let text = parsed.safeText.isEmpty ? received.emptyReport : parsed.safeText
         try save([CapturedNotification(title: parsed.title, amount: parsed.amount, currency: parsed.currency,
                                        direction: parsed.direction, text: text, isSample: isSample)] + items)
     }
@@ -59,8 +59,8 @@ final class CaptureStore: ObservableObject {
 
     func addSamples() {
         attempt {
-            try add("Google\n⚒️ Vous avez payé 2,35 € (2,49 $US) à Google\nSolde EUR : 100,00 €", isSample: true)
-            try add("Alex\nAlex vous a envoyé 1,00 €", isSample: true)
+            try add(ReceivedText(title: "Google", message: "⚒️ Vous avez payé 2,35 € (2,49 $US) à Google\nSolde EUR : 100,00 €"), isSample: true)
+            try add(ReceivedText(title: "Alex", message: "Alex vous a envoyé 1,00 €"), isSample: true)
         }
     }
 
