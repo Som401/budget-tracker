@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  logic:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: BudgetTracker
@@ -18,12 +18,27 @@ jobs:
         run: |
           swiftc -swift-version 5 BudgetTracker/Core/*.swift ../NotifTest/NotifTest/NotificationParser.swift ../NotifTest/NotifTest/ReceivedText.swift CoreCheck/main.swift -o /tmp/core-check
           /tmp/core-check
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: BudgetTracker
+    steps:
+      - uses: actions/checkout@v4
       - name: Build for iPhone without signing
-        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           xcodebuild -quiet -project BudgetTracker.xcodeproj -scheme BudgetTracker -destination 'generic/platform=iOS' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
           grep -rq AddNotificationIntent /tmp/build/Build/Products/Debug-iphoneos/BudgetTracker.app/Metadata.appintents
+  screenshots:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: BudgetTracker
+    steps:
+      - uses: actions/checkout@v4
       - name: Take screenshots with invented data
         run: |
           set -o pipefail
@@ -32,7 +47,7 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" /tmp/build/Build/Products/Debug-iphonesimulator/BudgetTracker.app
           mkdir -p /tmp/shots
-          shot() { xcrun simctl launch --terminate-running-process "$id" com.som401.budgettracker -demo -screen "$2" $3; sleep 6; xcrun simctl io "$id" screenshot "/tmp/shots/$1.png"; }
+          shot() { xcrun simctl launch --terminate-running-process "$id" com.som401.budgettracker -demo -screen "$2" $3; sleep 4; xcrun simctl io "$id" screenshot "/tmp/shots/$1.png"; }
           shot warmup month; shot month month; shot activity activity; shot add add; shot review review; shot settings settings
           shot month-fr month "-AppleLocale fr_FR"
           xcrun simctl ui "$id" appearance dark
