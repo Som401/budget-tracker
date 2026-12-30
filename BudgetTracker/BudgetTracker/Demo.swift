@@ -16,7 +16,7 @@ enum Demo {
     }
 
     static func open(tab: inout RootView.Tab, adding: inout Bool) {
-        if screen == "activity" { tab = .activity }
+        if screen == "activity" || screen == "edit" { tab = .activity }
         if screen == "add" { adding = true }
     }
 

@@ -33,8 +33,9 @@ struct MonthView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
+            .defaultScrollAnchor(startAnchor)
             .background(Theme.background)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -54,6 +55,13 @@ struct MonthView: View {
         }
     }
 
+    private var startAnchor: UnitPoint {
+        #if DEBUG
+        if Demo.screen == "categories" { return .bottom }
+        #endif
+        return .top
+    }
+
     // MARK: - Total
 
     /// The last day with something to show: today in the current month, otherwise the month's end.
@@ -71,8 +79,8 @@ struct MonthView: View {
                     Text("\(s.start.short) to \(s.end.short)")
                     Image(systemName: "chevron.down").font(.caption.weight(.bold))
                 }
-                .foregroundStyle(.secondary)
-                .frame(minHeight: 32)
+                .foregroundStyle(Color.secondary)
+                .frame(minHeight: 44)
             }
             .accessibilityHint("Changes when this budget month starts")
             Text(picked != nil ? "Spent by \(s.start.adding(days: index).short)" : current ? "Spent so far" : "Spent")
@@ -85,8 +93,10 @@ struct MonthView: View {
                     .lineLimit(1)
                 Spacer()
                 arrow("chevron.left", "Previous month") { month = month.previous }
+                let isLatest = month >= store.data.calendar.month(containing: .today)
                 arrow("chevron.right", "Next month") { month = month.next }
-                    .disabled(month >= store.data.calendar.month(containing: .today))
+                    .disabled(isLatest)
+                    .opacity(isLatest ? 0.35 : 1)
             }
             if let note = comparison(s, index: index, current: current) {
                 Text(note).foregroundStyle(.secondary)
@@ -134,6 +144,8 @@ struct MonthView: View {
                         }
                     }
                     ForEach(Array(s.running.prefix(last + 1).enumerated()), id: \.offset) { day, value in
+                        AreaMark(x: .value("Day", day), y: .value("Spent", Double(value) / 100))
+                            .foregroundStyle(Theme.accent.opacity(0.1))
                         LineMark(x: .value("Day", day), y: .value("Spent", Double(value) / 100), series: .value("Month", "now"))
                             .foregroundStyle(Theme.accent)
                             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
@@ -147,7 +159,7 @@ struct MonthView: View {
                 .chartXAxis(.hidden)
                 .chartYAxis(.hidden)
                 .chartXSelection(value: Binding(get: { picked }, set: { picked = $0.map { min(max($0, 0), last) } }))
-                .frame(height: 110)
+                .frame(height: 96)
                 .accessibilityLabel("Spending added up through \(month.name): \(s.spent.euros)")
                 HStack(spacing: 14) {
                     legend(month.name, Theme.accent)

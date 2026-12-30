@@ -47,7 +47,6 @@ struct ActivityView: View {
                         .listRowBackground(Color.clear)
                 }
             }
-            .contentMargins(.bottom, 96, for: .scrollContent)
             .navigationTitle("Activity")
             .searchable(text: $filter.text, prompt: "Shop or category")
             .toolbar {
@@ -57,6 +56,11 @@ struct ActivityView: View {
                     Button("Next month", systemImage: "chevron.right") { month = month.next }
                         .disabled(month >= store.data.calendar.month(containing: .today))
                 }
+            }
+            .onAppear {
+                #if DEBUG
+                if Demo.screen == "edit" { editing = list.first { $0.share != nil } }
+                #endif
             }
             .sheet(item: $editing) { PaymentForm(mode: .edit($0)) }
         }

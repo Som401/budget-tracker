@@ -45,13 +45,12 @@ jobs:
         run: |
           set -o pipefail
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone 17')][-1])")
-          xcrun simctl boot "$id"
           xcodebuild -quiet -project BudgetTracker.xcodeproj -scheme BudgetTracker -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build
-          xcrun simctl bootstatus "$id"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" /tmp/build/Build/Products/Debug-iphonesimulator/BudgetTracker.app
           mkdir -p /tmp/shots
           shot() { xcrun simctl launch --terminate-running-process "$id" com.som401.budgettracker -demo -screen "$2" $3; sleep 4; xcrun simctl io "$id" screenshot "/tmp/shots/$1.png"; }
-          shot warmup month; shot month month; shot activity activity; shot add add; shot review review; shot settings settings
+          shot warmup month; shot month month; shot activity activity; shot add add; shot review review; shot settings settings; shot categories categories; shot edit edit
           shot month-fr month "-AppleLocale fr_FR"
           xcrun simctl ui "$id" appearance dark
           shot month-dark month

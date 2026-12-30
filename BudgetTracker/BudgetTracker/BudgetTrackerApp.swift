@@ -43,15 +43,14 @@ struct RootView: View {
                 filter = ActivityFilter(category: category)
                 tab = .activity
             }
-            .overlay(alignment: .bottomTrailing) { addButton }
             .tabItem { Label("Month", systemImage: "calendar") }
             .tag(Tab.month)
 
             ActivityView(month: $month, filter: $filter)
-                .overlay(alignment: .bottomTrailing) { addButton }
                 .tabItem { Label("Activity", systemImage: "list.bullet") }
                 .tag(Tab.activity)
         }
+        .overlay(alignment: .bottomTrailing) { addButton.ignoresSafeArea() }
         .onAppear {
             if month.index == 0 { month = store.data.calendar.month(containing: .today) }
             #if DEBUG
@@ -76,6 +75,7 @@ struct RootView: View {
                 .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
         }
         .accessibilityLabel("Add a payment")
-        .padding(20)
+        .padding(.trailing, 20)
+        .padding(.bottom, 23)  // level with the floating tab bar
     }
 }
