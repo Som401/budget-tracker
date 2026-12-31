@@ -88,13 +88,14 @@ extension AppData {
         let t = Categoriser.key(line.bankText)
         func says(_ pattern: String) -> Bool { t.range(of: "\\b(?:\(pattern))\\b", options: .regularExpression) != nil }
 
+        // First, because a fee also repeats the words of the payment it belongs to.
+        if t.hasPrefix("frais ") || says("bank fee|cotisation|commission|agios") { return (Category.with(id: "fees"), true) }
         if says("livret") { return (.savings, true) }
         // Money between SG and Revolut appears on both statements and is neither spending nor income.
         if account == .sg && says("revolut") { return (.transfer, true) }
         if account == .revolut && says("topup|top up|recharge|rechargement|ajout d argent") { return (.transfer, true) }
         if says("exchange|change de devises|to pocket|vers le coffre") { return (.transfer, true) }
         if line.direction == .out && says("atm|retrait|retrait dab|cash withdrawal") { return (.withdrawal, true) }
-        if says("bank fee|cotisation|frais|commission|agios") { return (Category.with(id: "fees"), true) }
         if line.direction == .in && says("salaire|salary|paie|paye") { return (.income, true) }
 
         let person = says("vir|virement|transfer")
