@@ -513,6 +513,7 @@ matchingChecks()
 learningChecks()
 shareChecks()
 summaryChecks()
+importChecks()
 do {
     try MainActor.assumeIsolated { try storeChecks() }
 } catch {

@@ -53,6 +53,9 @@ struct Transaction: Codable, Identifiable, Equatable {
     var bankText: String?
     /// Recognises the same notification arriving twice.
     var fingerprint: String?
+    /// Which statement line this is, so the same line is never added twice.
+    var statementKey: String?
+    var importID: UUID?
 
     var category: Category { Category.with(id: categoryID) }
     /// The part that is really this person's.
@@ -102,6 +105,8 @@ struct AppData: Codable, Equatable {
     var calendar = MonthCalendar()
     /// Dinars for one euro, as text so it stays exact.
     var dinarsPerEuro = "3.40"
+    /// Newest first. Optional because files from the first version don't have it.
+    var imports: [ImportRecord]?
 
     static let currentVersion = 1
 }

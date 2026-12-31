@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the logic
         run: |
-          swiftc -swift-version 5 BudgetTracker/Core/*.swift ../NotifTest/NotifTest/NotificationParser.swift ../NotifTest/NotifTest/ReceivedText.swift CoreCheck/main.swift -o /tmp/core-check
+          swiftc -swift-version 5 BudgetTracker/Core/*.swift ../NotifTest/NotifTest/NotificationParser.swift ../NotifTest/NotifTest/ReceivedText.swift CoreCheck/*.swift -o /tmp/core-check
           /tmp/core-check
   iphone:
     runs-on: macos-latest
@@ -50,7 +50,7 @@ jobs:
           xcrun simctl install "$id" /tmp/build/Build/Products/Debug-iphonesimulator/BudgetTracker.app
           mkdir -p /tmp/shots
           shot() { xcrun simctl launch --terminate-running-process "$id" com.som401.budgettracker -demo -screen "$2" $3; sleep 4; xcrun simctl io "$id" screenshot "/tmp/shots/$1.png"; }
-          shot warmup month; shot month month; shot activity activity; shot add add; shot review review; shot settings settings; shot categories categories; shot edit edit
+          shot warmup month; shot month month; shot activity activity; shot add add; shot review review; shot settings settings; shot categories categories; shot edit edit; shot import import
           shot month-fr month "-AppleLocale fr_FR"
           xcrun simctl ui "$id" appearance dark
           shot month-dark month

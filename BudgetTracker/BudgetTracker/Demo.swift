@@ -20,6 +20,15 @@ enum Demo {
         if screen == "add" { adding = true }
     }
 
+    static let statement = Data("""
+    Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+    Topup,Current,2026-11-02 09:10:00,2026-11-02 09:10:05,Top-up by *0000,200.00,0.00,EUR,COMPLETED,200.00
+    Card Payment,Current,2026-11-03 12:30:00,2026-11-04 08:00:00,Carrefour,-23.40,0.00,EUR,COMPLETED,176.60
+    Card Payment,Current,2026-11-05 20:15:00,2026-11-06 08:00:00,Sample Bistro,-18.00,0.00,EUR,COMPLETED,158.60
+    Transfer,Current,2026-11-08 10:00:00,2026-11-08 10:00:01,To Alex,-10.00,0.00,EUR,COMPLETED,148.60
+    Card Payment,Current,2026-11-09 10:00:00,,Sample Garage,-60.00,0.00,EUR,REVERTED,
+    """.utf8)
+
     private static func fill(_ data: inout AppData) {
         let month = data.calendar.month(containing: .today)
         for (m, scale) in [(month.previous, 110), (month, 100)] {

@@ -11,6 +11,7 @@ struct MonthView: View {
     @State private var showDates = false
     @State private var showSettings = false
     @State private var showReview = false
+    @State private var showImport = false
 
     var body: some View {
         let summary = MonthSummary(month, in: store.data)
@@ -38,7 +39,8 @@ struct MonthView: View {
             .defaultScrollAnchor(startAnchor)
             .background(Theme.background)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Import a statement", systemImage: "square.and.arrow.down") { showImport = true }
                     Button("Settings", systemImage: "gearshape") { showSettings = true }
                 }
             }
@@ -46,9 +48,13 @@ struct MonthView: View {
             .navigationDestination(isPresented: $showReview) { ReviewView() }
             .sheet(isPresented: $showDates) { DatesView(month: month) }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showImport) {
+                ImportView { month = store.data.calendar.month(containing: $0) }
+            }
             .onAppear {
                 #if DEBUG
                 if Demo.screen == "settings" { showSettings = true }
+                if Demo.screen == "import" { showImport = true }
                 if Demo.screen == "review" { showReview = true }
                 #endif
             }

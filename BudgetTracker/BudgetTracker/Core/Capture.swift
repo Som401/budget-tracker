@@ -105,7 +105,7 @@ enum Capture {
     }
 
     static func isPersonTransfer(_ text: String) -> Bool {
-        Categoriser.key(text).range(of: #"\b(?:envoye|sent|transfere|transferred|vire|virement|vous a rembourse|paid you)"#, options: .regularExpression) != nil
+        Categoriser.key(text).range(of: #"\b(?:envoye|sent|transfere|transferred|vire|virement|vir\b|transfer\b|vous a rembourse|paid you)"#, options: .regularExpression) != nil
     }
 
     /// Keeps everything unclear, and the latest 100 of the rest.
