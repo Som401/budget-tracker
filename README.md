@@ -13,8 +13,7 @@ A personal iPhone budget tracker. Everything stays on the phone: no server, no a
 - **Revolut capture:** a Shortcuts automation (iOS 27 or later) passes each notification to the app.
 - **Review:** questions the app can't settle by itself, such as an unknown shop or a possible duplicate.
 - **Backup:** a file in a folder you choose, and a restore button.
-
-Statement import (Revolut and SG) is not built yet.
+- **Statement import:** CSV exports from Revolut and SG, with a check before saving, no duplicates, and an undo. PDF is not supported yet, and the SG layout has not been tried with a real file.
 
 ## Install
 
