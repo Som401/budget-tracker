@@ -128,6 +128,3 @@ enum Money {
         return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
     }
 }
-        return cents(value / rate)
-    }
-}
