@@ -18,7 +18,7 @@ struct ParsedNotification: Equatable {
 /// so anything not understood stays `.unknown` with its text visible.
 enum NotificationParser {
     private static let number = #"(?:\d{1,3}(?:[ .,'’]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,3})?)(?!\d)"#
-    private static let currency = #"(?:€|\$ ?US|US ?\$|\$|£|(?:EUR|USD|GBP|TND|CHF|CAD|MAD|DZD)\b)"#
+    private static let currency = #"(?:€|\$ ?US|US ?\$|\$|£|¥|₺|(?:EUR|USD|GBP|TND|DT|CHF|CAD|MAD|DZD|SEK|NOK|DKK|ISK|PLN|CZK|HUF|RON|BGN|TRY|JPY|CNY|AED|SAR|QAR|EGP|AUD|NZD|SGD|HKD|THB|INR|BRL|MXN|ZAR|KRW)\b)"#
 
     static func parse(_ raw: String) -> ParsedNotification {
         let text = normalise(raw)
@@ -109,6 +109,9 @@ enum NotificationParser {
         switch symbol {
         case "€": return "EUR"
         case "£": return "GBP"
+        case "¥": return "JPY"
+        case "₺": return "TRY"
+        case "DT", "dt": return "TND"
         default: return symbol.uppercased()
         }
     }
