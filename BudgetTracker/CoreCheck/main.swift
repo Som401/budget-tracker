@@ -175,9 +175,6 @@ func moneyChecks() {
     }
     check("rounds half up", Money.typed("2.345").map(Money.cents) == 235)
     check("rounds down", Money.typed("2.344").map(Money.cents) == 234)
-    check("34 dinars at 3.40", Money.euros(fromDinars: Decimal(34), rate: "3.40") == 1000)
-    check("12.5 dinars at 3.40", Money.euros(fromDinars: Money.typed("12,5") ?? 0, rate: "3.40") == 368)
-    check("rate 0 rejected", Money.euros(fromDinars: Decimal(10), rate: "0") == nil)
 }
 
 // MARK: - 4. Capture
@@ -198,6 +195,16 @@ func captureChecks() {
 
     var dinar = AppData()
     let r2 = send("Shop", "Vous avez payé 12,500 TND (3,70 €) à Shop", minute: 0, into: &dinar)
+    for (text, cents) in [("Vous avez payé 3,70 € (12,500 TND) à Shop", 370), ("Vous avez payé 12,500 TND à Shop, soit 3,70 €", 370),
+                          ("Vous avez payé 12,500 TND à Shop. Frais : 0,10 €. Total 3,80 €", 380),
+                          ("You paid 1,200 USD (€1,034.50) at Shop", 103_450), ("Vous avez payé 300 SEK (26,10 €) à Shop", 2610),
+                          ("Vous avez payé 4 200,000 TND (1 235,29 €) à Shop\nSolde EUR : 77,77 €", 123_529)] as [(String, Int)] {
+        var one = AppData()
+        check("only euros: \(text)", added(send("Shop", text, minute: 0, into: &one), one)?.amount == cents)
+    }
+    var noEuro = AppData()
+    _ = send("Shop", "Vous avez payé 12,500 TND à Shop\nSolde EUR : 77,77 €", minute: 0, into: &noEuro)
+    check("no euro amount: asked, not guessed", noEuro.transactions.isEmpty && noEuro.unclear.first?.amount == nil && noEuro.unclear.count == 1)
     check("dinar: 370 cents", added(r2, dinar)?.amount == 370)
     check("dinar: original currency", added(r2, dinar)?.original?.currency == "TND")
     check("dinar: original value", added(r2, dinar)?.original?.decimal == Money.typed("12.5"))

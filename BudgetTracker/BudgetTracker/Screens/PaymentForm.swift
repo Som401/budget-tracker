@@ -17,7 +17,6 @@ struct PaymentForm: View {
 
     @State private var direction = Direction.out
     @State private var amount = ""
-    @State private var dinars = false
     @State private var name = ""
     @State private var category = Category.uncategorised
     /// Once a person picks a category, typing the shop name no longer changes it.
@@ -44,18 +43,11 @@ struct PaymentForm: View {
                             .keyboardType(.decimalPad)
                             .focused($focus, equals: .amount)
                             .accessibilityLabel("Amount")
-                        if editing == nil {
-                            Picker("Currency", selection: $dinars) {
-                                Text("€").tag(false)
-                                Text("DT").tag(true).accessibilityLabel("Tunisian dinars")
-                            }
-                            .pickerStyle(.segmented)
-                            .fixedSize()
-                        } else {
-                            Text("€").font(.title2.bold()).foregroundStyle(.secondary)
-                        }
+                        Text("€").font(.title2.bold()).foregroundStyle(.secondary)
                     }
-                    if dinars { Text("\((cents ?? 0).euros) at \(store.data.dinarsPerEuro) DT for 1 €. You can change the rate in Settings.").font(.footnote).foregroundStyle(.secondary) }
+                    if let original = editing?.original {
+                        LabeledContent("Paid in another currency", value: original.text).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 Section {
                     TextField(direction == .out ? "Shop or person" : "From", text: $name)
@@ -80,7 +72,7 @@ struct PaymentForm: View {
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
                                 .focused($focus, equals: .share)
-                            if !share.isEmpty { Text(dinars ? "DT" : "€").foregroundStyle(.secondary) }
+                            if !share.isEmpty { Text("€").foregroundStyle(.secondary) }
                         }
                     } footer: {
                         Text(shareNote)
@@ -133,10 +125,7 @@ struct PaymentForm: View {
         return list.contains(category) ? list : [category] + list
     }
 
-    private func toCents(_ text: String) -> Int? {
-        guard let value = Money.typed(text) else { return nil }
-        return dinars ? Money.euros(fromDinars: value, rate: store.data.dinarsPerEuro) : Money.cents(value)
-    }
+    private func toCents(_ text: String) -> Int? { Money.typed(text).map(Money.cents) }
 
     private var cents: Int? { toCents(amount) }
     private var shareCents: Int? { share.isEmpty ? nil : toCents(share) }
@@ -203,10 +192,7 @@ struct PaymentForm: View {
                                        categoryID: category.id, source: .manual)
         let day = Day(date)
         if day != t.day { t.time = nil }
-        if editing == nil {
-            t.time = day == .today ? Date() : nil
-            if dinars, let value = Money.typed(amount) { t.original = ForeignAmount(value, "TND") }
-        }
+        if editing == nil { t.time = day == .today ? Date() : nil }
         t.day = day
         t.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         t.amount = cents

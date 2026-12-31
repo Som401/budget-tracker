@@ -103,7 +103,7 @@ struct AppData: Codable, Equatable {
     /// Remembered choices for shops: "carrefour" gives "groceries".
     var rules: [String: String] = [:]
     var calendar = MonthCalendar()
-    /// Dinars for one euro, as text so it stays exact.
+    /// No longer used: the app counts only euros. Kept so that existing files and backups still open.
     var dinarsPerEuro = "3.40"
     /// Newest first. Optional because files from the first version don't have it.
     var imports: [ImportRecord]?
@@ -127,9 +127,7 @@ enum Money {
               s.filter({ $0 == "." }).count <= 1, s != "." else { return nil }
         return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
     }
-
-    static func euros(fromDinars value: Decimal, rate: String) -> Int? {
-        guard let rate = typed(rate), rate > 0 else { return nil }
+}
         return cents(value / rate)
     }
 }

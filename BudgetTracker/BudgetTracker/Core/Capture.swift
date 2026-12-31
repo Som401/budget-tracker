@@ -61,18 +61,33 @@ enum Capture {
 
     // MARK: - Reading
 
-    /// The euro amount, and the other currency when both are shown: "2,35 € (2,49 $US)" or "12,500 TND (3,70 €)".
+    /// Only the euro amount counts. A payment abroad shows both: "2,35 € (2,49 $US)" or "12,500 TND (3,70 €)".
+    /// The other amount is only kept as a detail. Without any euro amount the answer is nil.
     static func euros(_ parsed: ParsedNotification) -> (cents: Int, original: ForeignAmount?)? {
         guard let amount = parsed.amount, let currency = parsed.currency else { return nil }
+        guard currency == "EUR" else {
+            return euroAmount(in: parsed.safeText).map { (Money.cents($0), ForeignAmount(amount, currency)) }
+        }
         var other: ForeignAmount?
         if let range = parsed.safeText.range(of: #"\([^()]*\d[^()]*\)"#, options: .regularExpression) {
             let inside = NotificationParser.parse(String(parsed.safeText[range].dropFirst().dropLast()))
-            if let a = inside.amount, let c = inside.currency, c != currency {
-                if c == "EUR" { return (Money.cents(a), ForeignAmount(amount, currency)) }
-                other = ForeignAmount(a, c)
-            }
+            if let a = inside.amount, let c = inside.currency, c != "EUR" { other = ForeignAmount(a, c) }
         }
-        return currency == "EUR" ? (Money.cents(amount), other) : nil
+        return (Money.cents(amount), other)
+    }
+
+    /// The first euro amount that is not a fee. The balance is already masked in this text.
+    private static func euroAmount(in text: String) -> Decimal? {
+        let number = #"(\d{1,3}(?:[ .,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)"#
+        let pattern = "(?<![\\d.,])(?:€ ?\(number)(?![\\d.,]*\\d)|\(number) ?(?:€|EUR\\b))"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return nil }
+        for m in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let all = Range(m.range, in: text), let r = Range(m.range(at: 1), in: text) ?? Range(m.range(at: 2), in: text) else { continue }
+            let before = Categoriser.key(String(text[..<all.lowerBound].suffix(20)))
+            if before.range(of: #"\b(?:frais|fees?|commission)(?: de| of)?$"#, options: .regularExpression) != nil { continue }
+            return NotificationParser.decimal(String(text[r]), currency: "EUR")
+        }
+        return nil
     }
 
     private static func name(_ parsed: ParsedNotification) -> String {

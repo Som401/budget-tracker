@@ -11,7 +11,6 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var toRestore: Data?
     @State private var message: String?
-    @State private var rate = ""
 
     var body: some View {
         NavigationStack {
@@ -42,17 +41,6 @@ struct SettingsView: View {
                     Text("From day 15 on, the month starts in the calendar month before: with 28, December starts on 28 November. To move a single month, tap its dates on the Month screen.")
                 }
                 Section {
-                    HStack {
-                        Text("Dinars for 1 €")
-                        TextField("3.40", text: $rate)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .onChange(of: rate) { saveRate() }
-                    }
-                } footer: {
-                    Text("Used for new payments you type in dinars.")
-                }
-                Section {
                     NavigationLink("Ignored notifications") { IgnoredView() }
                 } footer: {
                     Text("Alerts, offers and repeats. Look here if a payment is missing.")
@@ -61,7 +49,6 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
-            .onAppear { rate = store.data.dinarsPerEuro }
             .fileImporter(isPresented: $showPicker, allowedContentTypes: picking == .folder ? [.folder] : [.json], onCompletion: picked)
             .confirmationDialog("Replace everything in the app with this backup?",
                                 isPresented: Binding(get: { toRestore != nil }, set: { if !$0 { toRestore = nil } }), titleVisibility: .visible) {
@@ -93,14 +80,8 @@ struct SettingsView: View {
         guard let bytes = toRestore else { return }
         do {
             try store.restore(bytes)
-            rate = store.data.dinarsPerEuro
             message = "Restored \(store.data.transactions.count) payments."
         } catch { message = error.localizedDescription }
-    }
-
-    private func saveRate() {
-        guard let value = Money.typed(rate), value > 0, rate != store.data.dinarsPerEuro else { return }
-        store.change { $0.dinarsPerEuro = rate }
     }
 }
 

@@ -127,7 +127,6 @@ struct TransactionRow: View {
     private var detail: String {
         let t = transaction
         var parts = [t.account.name]
-        if let original = t.original { parts.append(original.text) }
         if t.isHeld { parts.append("maybe a duplicate") }
         else if t.needsReview { parts.append("to review") }
         else if t.category.kind == .neutral { parts.append("not spending") }

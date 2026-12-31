@@ -9,8 +9,9 @@ A personal iPhone budget tracker. Everything stays on the phone: no server, no a
 
 - **Month:** spending by category with amounts and percentages, income, money saved, and a comparison with the month before.
 - **Activity:** every payment, with search and filters.
-- **Manual entry:** in euros or dinars. Only your share counts when a payment is shared.
+- **Manual entry:** in euros. Only your share counts when a payment is shared.
 - **Revolut capture:** a Shortcuts automation (iOS 27 or later) passes each notification to the app.
+  Payments in another currency count with the euro amount that Revolut shows.
 - **Review:** questions the app can't settle by itself, such as an unknown shop or a possible duplicate.
 - **Backup:** a file in a folder you choose, and a restore button.
 - **Statement import:** CSV exports from Revolut and SG, with a check before saving, no duplicates, and an undo. PDF is not supported yet, and the SG layout has not been tried with a real file.
